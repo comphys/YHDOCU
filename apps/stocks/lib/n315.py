@@ -124,7 +124,13 @@ class N315 :
     
     def today_sell(self) :
         
-        if  self.M['당일종가'] >= self.M['매도예가'] : self.M['매도수량'] = self.M['보유수량']
+        if  self.M['당일종가']>= self.M['몸통가격'] : 
+            self.M['매도수량'] = self.M['보유수량']
+
+        elif self.M['꼬리수량'] and self.M['당일종가'] >= self.M['꼬리가격'] :
+            self.M['매도수량'] = self.M['꼬리수량']
+            self.M['꼬리총수']+= self.M['꼬리수량']
+            self.M['꼬리총매']+= self.M['매도수량'] * self.M['당일종가'] 
 
     def today_buy(self) :
         
@@ -134,6 +140,11 @@ class N315 :
             self.M['매수수량']  = self.M['예정수량']
             self.M['진행상황']  = self.M['차수명칭'][self.M['매수차수']] + '차매수' if self.M['예정수량'] else ' '
             self.M['매수차수'] += 1
+
+            if  self.M['꼬리총수'] :
+                self.M['꼬리총수'] = 0
+                self.M['꼬리총매'] = 0.0
+                self.M['진행상황'] = '꼬리매수'
             
     def tomorrow_buy(self) :
         
@@ -141,12 +152,36 @@ class N315 :
         if  self.M['매수차수'] == self.M['최대차수']-1 : self.M['매금단계'][self.M['최대차수']-1] = int(self.M['현재잔액'])
         
         self.M['매수예가'] = round(self.M['당일종가'] * self.M['매입가치'],2)
+
+        if  self.M['꼬리총수'] :
+            self.M['매수예가'] = round(self.M['꼬리총매']/self.M['꼬리총수']*0.9,2)
+
         self.M['예정수량'] = int(  self.M['매금단계'][self.M['매수차수']]/ self.M['매수예가'] ) 
         
     def tomorrow_sell(self) :
         
         if not self.M['보유수량'] : return
-        self.M['매도예가'] = my.round_up(self.M['평균단가'] * self.M['각매가치'][self.M['매수차수']-1])
+        
+        self.M['몸통가격'] = my.round_up(self.M['평균단가'] * self.M['각매가치'][self.M['매수차수']-1])
+        self.M['몸통수량'] = self.M['보유수량']
+
+        if  self.M['꼬리총수'] or self.M['매수차수'] == self.M['최대차수'] :
+            self.M['몸통가격'] = my.round_up(self.M['평균단가'] * self.M['각매가치'][self.M['최대차수']-1])
+            self.M['꼬리가격'] = my.round_up(self.M['당일종가']*1.05)
+            self.M['꼬리수량'] = int(self.M['꼬리총수']*2) if self.M['꼬리총수'] else int(self.M['보유수량']*0.1)
+
+            if  self.M['꼬리수량'] > self.M['보유수량'] :
+                self.M['꼬리수량'] = 0
+                self.M['꼬리가격'] = 0.0
+
+            if  self.M['꼬리가격'] >= self.M['몸통가격'] :
+                self.M['꼬리수량'] = 0
+            else :
+                self.M['몸통수량'] -= self.M['꼬리수량']
+
+        else :
+            self.M['꼬리수량'] = 0
+            self.M['꼬리가격'] = 0.0
 
 
     def tomorrow_step(self)   :
@@ -154,13 +189,15 @@ class N315 :
         self.tomorrow_buy()
         self.tomorrow_sell()
         
-        if  self.M['매수예가']>= self.M['매도예가'] : self.M['매수예가'] = self.M['매도예가'] - 0.01
+        if  self.M['매수예가']>= self.M['몸통가격'] : self.M['매수예가'] = self.M['몸통가격'] - 0.01
         
     
     def new_day(self) :
 
-        self.set_value(['매도수량','매도금액','매수수량','매수금액','수익현황','현수익률','평균단가','매수예가','예정수량','매도예가','매수차수'],0)
+        self.set_value(['매도수량','매도금액','매수수량','매수금액','수익현황','현수익률','평균단가','매수예가','예정수량','몸통가격','매수차수'],0)
         self.M['시즌자금'] = self.M['현재잔액']
+        self.M['꼬리총수'] = 0
+        self.M['꼬리총매'] = 0
         
         ePrice = round(self.M['전일종가']-0.01, 2) if self.M['당일연속'] >= self.M['진입일자'] else round(self.M['전일종가'] * self.M['진입가치'],2)
         
@@ -181,6 +218,7 @@ class N315 :
             self.M['매수차수']  = 1
             self.M['첫날기록'] = False
 
+            self.M['실수익률'] = 0.0
             return True
 
         else : 
@@ -379,30 +417,35 @@ class N315 :
         
         if  self.M['첫날기록'] or not self.M['보유수량'] : 
 
-            self.D['N_생활매수가'] = round(self.M['당일종가'] * self.M['진입가치'],2)
-            if self.M['당일연속'] == self.M['진입일자']-1 : self.D['N_생활매수가'] = round(self.M['당일종가'] -0.01,2 ) 
+            self.D['N_몸통매수가'] = round(self.M['당일종가'] * self.M['진입가치'],2)
+            if self.M['당일연속'] == self.M['진입일자']-1 : self.D['N_몸통매수가'] = round(self.M['당일종가'] -0.01,2 ) 
             
-            self.D['N_생활매수량'] = int( self.M['매금단계'][1] / self.D['N_생활매수가'] )
-            self.D['N_생활종대비'] = self.next_percent(self.M['당일종가'],self.D['N_생활매수가'])
-            self.D['N_생활매도량'] = 0
-            self.D['N_생활매도가'] = 0
-            self.D['N_생활도평비'] = 0
-            self.D['N_생활도종비'] = 0
-            self.D['N_생활평대비'] = 0
-            self.D['N_생활배분금'] = self.M['매금단계'][1]
+            self.D['N_몸통매수량'] = int( self.M['매금단계'][1] / self.D['N_몸통매수가'] )
+            self.D['N_몸통종대비'] = self.next_percent(self.M['당일종가'],self.D['N_몸통매수가'])
+            self.D['N_몸통매도량'] = 0
+            self.D['N_몸통매도가'] = 0
+            self.D['N_몸통도평비'] = 0
+            self.D['N_몸통도종비'] = 0
+            self.D['N_몸통평대비'] = 0
+            self.D['N_몸통배분금'] = self.M['매금단계'][1]
             
         else : 
-            self.D['N_생활매수량'] = self.M['예정수량']
-            self.D['N_생활매수가'] = self.M['매수예가']
-            self.D['N_생활평대비'] = self.next_percent(self.M['평균단가'],self.D['N_생활매수가']) 
-            self.D['N_생활종대비'] = self.next_percent(self.M['당일종가'],self.D['N_생활매수가'])
-            self.D['N_생활매수가'] = self.D['N_생활매수가']
-            self.D['N_생활배분금'] = self.D['배분금액']
+            self.D['N_몸통매수량'] = self.M['예정수량']
+            self.D['N_몸통매수가'] = self.M['매수예가']
+            self.D['N_몸통평대비'] = self.next_percent(self.M['평균단가'],self.D['N_몸통매수가']) 
+            self.D['N_몸통종대비'] = self.next_percent(self.M['당일종가'],self.D['N_몸통매수가'])
+            self.D['N_몸통매수가'] = self.D['N_몸통매수가']
+            self.D['N_몸통배분금'] = self.D['배분금액']
             
-            self.D['N_생활매도량'] = self.M['보유수량']
-            self.D['N_생활매도가'] = self.M['매도예가']
-            self.D['N_생활도평비'] = self.next_percent(self.M['평균단가'],self.M['매도예가'])
-            self.D['N_생활도종비'] = self.next_percent(self.M['당일종가'],self.M['매도예가'])
+            self.D['N_몸통매도량'] = self.M['몸통수량']
+            self.D['N_몸통매도가'] = self.M['몸통가격']
+            self.D['N_몸통도평비'] = self.next_percent(self.M['평균단가'],self.M['몸통가격'])
+            self.D['N_몸통도종비'] = self.next_percent(self.M['당일종가'],self.M['몸통가격'])
+
+            self.D['N_꼬리매도량'] = self.M['꼬리수량']
+            self.D['N_꼬리매도가'] = self.M['꼬리가격']
+            self.D['N_꼬리도평비'] = self.next_percent(self.M['평균단가'],self.M['꼬리가격']) if self.M['꼬리수량'] else 0.0
+            self.D['N_꼬리도종비'] = self.next_percent(self.M['당일종가'],self.M['꼬리가격']) if self.M['꼬리수량'] else 0.0
             
     def next_percent(self,a,b) :
         
@@ -429,6 +472,7 @@ class N315 :
         tx['진행상황'] = self.M['진행상황']
         
         tx['매수수량'] = f"{self.M['매수수량']:,}" if self.M['매수수량'] else ''
+        tx['매도수량'] = f"{self.M['매도수량']:,}" if self.M['매도수량'] else ''
         tx['매수금액'] = f"{self.M['매수금액']:,.2f}" if self.M['매수금액'] else ''
         
         tx['평균단가'] = f"<span class='avgv{self.M['기록시즌']}'>{round(self.M['평균단가'],4):,.2f}</span>" if self.M['평균단가'] else f"<span class='avgv{self.M['기록시즌']}'></span>"
@@ -442,6 +486,7 @@ class N315 :
         tx['현수익률'] = f"<span style='color:{clr}'>{round(self.M['현수익률'],4):,.2f}</span>"
         
         tx['가치합계'] = f"{가치합계:,.2f}"
+        tx['실수익률'] = f"{self.M['실수익률']:.2f}" if self.M['실수익률'] else '0.00'
             
         self.D['TR'].append(tx)
         
@@ -480,15 +525,20 @@ class N315 :
         NS['다음요일'] = self.D['다음요일']
         NS['현재종가'] = self.D['현재종가']
         NS['현재연속'] = self.D['현재연속']
-        NS['예정수량'] = self.D['N_생활매수량']
-        NS['예정매가'] = self.D['N_생활매수가']
-        NS['매평대비'] = self.D['N_생활평대비']
-        NS['매종대비'] = self.D['N_생활종대비']
-        NS['예정도수'] = self.D['N_생활매도량']
-        NS['예정도가'] = self.D['N_생활매도가']
-        NS['도평대비'] = self.D['N_생활도평비']
-        NS['도종대비'] = self.D['N_생활도종비']
-        NS['배분금액'] = self.D['N_생활배분금']
+        NS['예정수량'] = self.D['N_몸통매수량']
+        NS['예정매가'] = self.D['N_몸통매수가']
+        NS['매평대비'] = self.D['N_몸통평대비']
+        NS['매종대비'] = self.D['N_몸통종대비']
+        NS['예정도수'] = self.D['N_몸통매도량']
+        NS['예정도가'] = self.D['N_몸통매도가']
+        NS['도평대비'] = self.D['N_몸통도평비']
+        NS['도종대비'] = self.D['N_몸통도종비']
+        NS['배분금액'] = self.D['N_몸통배분금']
+        # 꼬리매매
+        NS['꼬리도수'] = self.D['N_꼬리매도량']
+        NS['꼬리도가'] = self.D['N_꼬리매도가']
+        NS['꼬평대비'] = self.D['N_꼬리도평비']
+        NS['꼬종대비'] = self.D['N_꼬리도종비']
         return NS
         
 

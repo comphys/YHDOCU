@@ -132,9 +132,9 @@ else :
     A.ord_date = nextStock[0].replace('-','')
     
     # RSN
-    A.API.change_account('01')
-    orders = A.isq_order_data()
-    A.do_my_order('RSN',orders)
+    # A.API.change_account('01')
+    # orders = A.isq_order_data()
+    # A.do_my_order('RSN',orders)
     # if A.exe_type :
     #     A.DB.parameter_update('TX070',today_nyk[0:10])
 

@@ -80,16 +80,21 @@ class 목록_투자315(SKIN) :
             
             self.D['초기금액'] = ini_capital 
             self.D['초기일자'] = ini_date 
-            self.D['예정수량'] = f"{NS['예정수량']:,}" if NS['예정수량'] else 0 
-            self.D['예정매가'] = f"{NS['예정매가']:.2f}" 
+            self.D['매수예정'] = f"{NS['예정수량']:,}" if NS['예정수량'] else 0 
+            self.D['매수예가'] = f"{NS['예정매가']:.2f}" 
             self.D['매평대비'] = NS['매평대비'] 
             self.D['매종대비'] = NS['매종대비'] 
-            self.D['예정도수'] = f"{NS['예정도수']:,}" if NS['예정도수'] else 0 
-            self.D['예정도가'] = f"{NS['예정도가']:.2f}" 
+            self.D['매도예정'] = f"{NS['예정도수']:,}" if NS['예정도수'] else 0 
+            self.D['매도예가'] = f"{NS['예정도가']:.2f}" 
             self.D['도평대비'] = NS['도평대비'] 
             self.D['도종대비'] = NS['도종대비'] 
             self.D['배분금액'] = f"{NS['배분금액']:,}" 
-            
+            # 꼬리 매매 
+            self.D['꼬리예정'] = f"{NS['꼬리도수']:,}" if NS['꼬리도수'] else 0 
+            self.D['꼬리예가'] = f"{NS['꼬리도가']:.2f}" 
+            self.D['꼬평대비'] = NS['꼬평대비'] 
+            self.D['꼬종대비'] = NS['꼬종대비'] 
+
             self.D['타겟매가'] = NS['예정매가'] if NS['예정수량'] else 'null' 
             self.D['타겟도가'] = NS['예정도가'] if NS['예정도수'] else 'null' 
             
