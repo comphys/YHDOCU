@@ -327,7 +327,7 @@ class RSE :
                 self.S['예정수량'] = my.ceil(self.S['기초수량'] * (self.M['현재날수']*self.M['비중조절'] + 1))
             
             elif self.M['현재날수'] >= self.M['전략대기']  :
-                매수예가 = round( self.M['당일종가'] *0.98, 2 ) if self.M['연속하락'] >= 2 else round(self.M['당일종가'] * self.R['기회진입'],2)  
+                매수예가 = round( self.M['당일종가'] * 0.98, 2 ) if self.M['연속하락'] >= 2 else round(self.M['당일종가'] * self.R['기회진입'],2)  
                 self.S['매수예가'] = min(매수예가,self.take_chance(self.S))   # 순서주의 ( 매수예가 부터 계산해야함 )
                 self.S['예정수량'] = self.chance_qty(self.S) 
             
