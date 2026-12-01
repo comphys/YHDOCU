@@ -307,7 +307,7 @@ class RSE :
             
             elif self.M['현재날수'] > 1  :
                
-                매수예가 = round( self.M['당일종가'] - 0.01, 2 ) if self.M['연속하락'] >= 2 else round(self.M['당일종가'] * self.R['기회진입'],2)  
+                매수예가 = round( self.M['당일종가'] * 0.98, 2 ) if self.M['연속하락'] >= 2 else round(self.M['당일종가'] * self.R['기회진입'],2)  
                 self.R['매수예가'] = min(매수예가,self.take_chance(self.R)) # 순서주의 ( 매수예가 부터 계산해야함 )
                 self.R['예정수량'] = self.chance_qty(self.R)
 
@@ -416,6 +416,8 @@ class RSE :
         if  not tac['보유수량'] : 
             tac['몸통가격'] = 0.0
             tac['몸통수량'] = 0
+            tac['꼬리가격'] = 0.0
+            tac['꼬리수량'] = 0
             return
         
         tac['몸통가격'] = self.V['매도예가']
@@ -436,7 +438,12 @@ class RSE :
 
     def tomorrow_sel_N(self) :
         
-        if  not self.N['보유수량'] : return
+        if  not self.N['보유수량'] : 
+            self.N['몸통가격'] = 0.0
+            self.N['몸통수량'] = 0
+            self.N['꼬리가격'] = 0.0
+            self.N['꼬리수걍'] = 0
+            return
 
         self.N['몸통가격'] = my.round_up(self.N['평균단가']*self.M['각매가치'][self.N['매수차수']-1]) 
         self.N['몸통수량'] = self.N['보유수량']
@@ -480,8 +487,9 @@ class RSE :
         self.M['꼬리시작'] = False 
 
         self.M['시즌자금'] = self.R['현재잔액'] + self.S['현재잔액'] + self.N['현재잔액']
-
-        if  self.M['당일종가'] <  round(self.M['전일종가'] * self.M['큰단가치'],2) :
+        ePrice = round(self.M['전일종가'] * self.M['큰단가치'],2) if self.M['기본진행'] else round(self.M['전일종가'],2)
+        
+        if  self.M['당일종가'] <  ePrice :
             self.M['기록시즌'] += 1
             self.M['현재날수']  = 1
             
@@ -805,7 +813,7 @@ class RSE :
 
             self.D['N_일자'] = 1 
 
-            self.D['V_매수가'] = self.D['R_매수가'] = round(self.M['당일종가'] * self.M['큰단가치'],2)
+            self.D['V_매수가'] = self.D['R_매수가'] = round(self.M['전일종가'] * self.M['큰단가치'],2) if self.M['기본진행'] else round(self.M['전일종가'],2)
             self.D['S_매수가'] = 0
             self.D['N_매수가'] = round(self.M['당일종가'] * self.M['첫날가치'],2)
                     

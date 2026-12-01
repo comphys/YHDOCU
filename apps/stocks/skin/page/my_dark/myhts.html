@@ -357,6 +357,8 @@ function real_order_sell() {
 	if(! price) {h_dialog.notice("가격을 입력해 주세요."); return;}
 	let posturl = uri('linkurl') + 'page/ajax/myhts/real_sell';
 	$.post(posturl, {acc:acc,qty:qty,price:price,code:code,cond:cond},null,'json').done(function(){get_orders_today(acc);});
+
+	if(qty=='10') { price_guider('0'); }
 }
 function real_order_buy() {
 	let tle = $("#real-account-tle").text()
