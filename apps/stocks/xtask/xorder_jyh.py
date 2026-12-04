@@ -137,6 +137,8 @@ else :
     # A.do_my_order('RSN',orders)
     # if A.exe_type :
     #     A.DB.parameter_update('TX070',today_nyk[0:10])
+    orders = [{'종목코드': 'SOXL', '주문일자': A.ord_date, '매매구분': '1', '주문수량': '1658', '주문가격': '72.32'}]
+    A.do_my_order('RSN',orders)
 
     # DIY
     # A.API.change_account('02')
