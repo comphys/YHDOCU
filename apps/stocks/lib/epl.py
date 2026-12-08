@@ -9,7 +9,7 @@ class EPL :
         self.info = SYS.info
         self.delimiter = '/'
         self.path = ''
-  
+        self.ROOT = SYS.DB.parameter('EPL00' )
         session['epl_path'] = session.get('epl_path',self.ROOT )
         self.path = session['epl_path']
 

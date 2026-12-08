@@ -293,7 +293,7 @@ $("#daily-check").on('dblclick', function() {
 
 function update_log(day) {
 	
-	var posturl = uri('linkajax') + 'logDIY/update_log'
+	var posturl = uri('linkajax') + 'logDIV/update_log'
 	$.post(posturl,{day:day},null,'json').done(function(data){
 
 		if(data=='OK') {location.reload(); h_dialog.notice("로그 정보가 업데이트 되었습니다")}
