@@ -39,6 +39,22 @@ class myClass(Control) :
         
         return OD
 
+    def div_order_data(self,b='logDIV') :
+        ini_data   = self.DB.oneline(f"SELECT add18,add19 FROM h_{b}_board ORDER BY add0 DESC LIMIT 1")
+        ini_date = ini_data[0]
+        ini_capital = f"{float(ini_data[1]):,.2f}"
+        last_date = self.DB.last_date('h_rsnLog_board')
+        next_date = my.next_stock_day(last_date,self.DB)[0].replace('-','')
+
+        DIY = self.load_app_lib('div')
+        NS  = DIY.get_nextStrategy(ini_date,last_date,ini_capital)
+        OD = []
+        if int(NS['예정수량']) : OD.append({'종목코드':'SOXL','주문일자':next_date,'매매구분':'2','주문수량':str(NS['예정수량']),'주문가격':str(NS['예정매가'])})
+        if int(NS['예정도수']) : OD.append({'종목코드':'SOXL','주문일자':next_date,'매매구분':'1','주문수량':str(NS['예정도수']),'주문가격':str(NS['예정도가'])})
+        if int(NS['꼬리도수']) : OD.append({'종목코드':'SOXL','주문일자':next_date,'매매구분':'1','주문수량':str(NS['꼬리도수']),'주문가격':str(NS['꼬리도가'])})
+        
+        return OD
+
     def isq_order_data(self) :
         ini_date = '2026-11-03'
         ini_capital = "50,431,20"
@@ -78,7 +94,22 @@ class myClass(Control) :
                 if o.items() <= a.items() :  cnt += 1
         if cnt != len(order) : return (False,f"{t} 주문내용 상이")
         
-        return (True,f"{t} 주문상태 정상")       
+        return (True,f"{t} 주문상태 정상")    
+
+    def verify_div_order(self,t='DIV',b='logDIV') :
+        order = self.diy_order_data(b)
+        acted = self.API.get_orders_today('2','0') 
+
+        if len(order) != len(acted) : return (False,f"{t} 주문건수 오류")
+        cnt = 0
+        for o in order :
+            for a in acted :
+                if a['주문상태'] != '0' : return (False,f"{t} 주문상태 오류") 
+                if a['호가유형'] != '5' : return (False,f"{t} 호가유형 오류")
+                if o.items() <= a.items() :  cnt += 1
+        if cnt != len(order) : return (False,f"{t} 주문내용 상이")
+        
+        return (True,f"{t} 주문상태 정상")   
 
     def verify_isq_order(self,t='RSN') :
         order = self.diy_order_data()
@@ -127,7 +158,7 @@ else :
     # time.sleep(1)
 
     A.API.change_account('01')
-    rst1 = A.verify_isq_order()
+    rst1 = A.verify_div_order()
     A.send_message(rst1[1]) 
     time.sleep(1)
 
