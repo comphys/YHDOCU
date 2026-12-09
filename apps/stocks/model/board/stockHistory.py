@@ -12,7 +12,7 @@ class Ajax(Model) :
         OHLC = self.SYS.load_app_lib('ohlc')
         OHLC.stocks_update('soxl',next_date)
         time.sleep(1)
-        for log in ['rsnLog','logDIY','logDIY2','logLTH','log315_ljk'] :
+        for log in ['logDIV','rsnLog','logDIY','logDIY2','logLTH','log315_ljk'] :
             log = self.SYS.load_bajax(log,'update_log')
             log()
         return self.SYS.json("OK")

@@ -190,8 +190,8 @@ const myChart_main = new Chart(ctx_main, config_main);
 
 {% if D['balance'] %}
 
-let title = {'01':'RSN','02':'DIV','03':'POC','lth':'LTH'}
-let accno = {'RSN':'01','DIV':'02','POC':'03','LTH':'lth'}
+let title = {'01':'DIV','02':'RSN','03':'POC','lth':'LTH'}
+let accno = {'DIV':'01','RSN':'02','POC':'03','LTH':'lth'}
 let last_closeP = {{D['lst_clsP']}}
 
 function get_reserved_order(opt) {
