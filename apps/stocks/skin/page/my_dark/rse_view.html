@@ -512,7 +512,7 @@ $(".ohlc-price").click(function(){
 	if ($id("OHLC_DAY")) {h_dialog.close("OHLC_DAY"); return;}
 	var code = 'SOXL'
 	var date = '20'+$(this).prev().prev().text();
-	var url = uri('linkurl') + 'page/ajax/rsn_view/get_ohlc/date=' + date + '/code=' + code;
+	var url = uri('linkurl') + 'page/ajax/rse_view/get_ohlc/date=' + date + '/code=' + code;
 	var ypos= mouse_Y
 	if(ypos > 800) ypos = ypos-280
 	var o = {id:'OHLC_DAY', width:'430px', x:240, y:ypos,header:false,footer:false,drag:false}
@@ -973,7 +973,7 @@ function startYearSpan() {
 
 function synchro(opt) {
 
-	let posturl = uri('linkurl') + 'page/ajax/rsn_view/synchro';
+	let posturl = uri('linkurl') + 'page/ajax/rse_view/synchro';
 	$.post(posturl, { opt : opt },null,'json').done(function(data){
 			h_dialog.notice("동기화 데이타가 입력되었습니다.")
 			$("input[name='시작일자']").val(data.sdate);
@@ -981,7 +981,7 @@ function synchro(opt) {
 			$("input[name='투자자금']").val(data.T_mon);
 			if(data.mode_=="전략진행") {$("input[name='chk_chx']").prop('checked',true);}
 			else {$("input[name='chk_chx']").prop('checked',false);}
-			if(opt=='real'||opt=='test') {$("form[name='rsn_chart']").submit();}
+			if(opt=='real'||opt=='test') {$("form[name='rse_chart']").submit();}
 	});
 }
 
@@ -1007,7 +1007,7 @@ $(".log-v").click(function(){
 	get_pdat();	
 	pdat['적용전략'] = 'V';
 	pdat['종료일자'] = '20'+$(this).data('v');
-	let html = "RSN-V<br>"+pdat['종료일자']; $("#daily-log-left").html(html); $("#daily-log-left").css("color","gray");
+	let html = "RSE-V<br>"+pdat['종료일자']; $("#daily-log-left").html(html); $("#daily-log-left").css("color","gray");
 	$("#cn1").text('일매수금');
 	$("#cn2").text("기초수량");
 	let posturl = uri('linkurl')+ 'page/ajax/rse_view/log_rse'
@@ -1020,7 +1020,7 @@ $(".log-r").click(function(){
 	get_pdat();	
 	pdat['적용전략'] = 'R';
 	pdat['종료일자'] = '20'+$(this).data('r');
-	let html = "RSN-R<br>"+pdat['종료일자']; $("#daily-log-left").html(html); $("#daily-log-left").css("color","#F6CECE");
+	let html = "RSE-R<br>"+pdat['종료일자']; $("#daily-log-left").html(html); $("#daily-log-left").css("color","#F6CECE");
 	$("#cn1").text('일매수금');
 	$("#cn2").text("기초수량");
 	let posturl = uri('linkurl')+ 'page/ajax/rse_view/log_rse'
@@ -1032,7 +1032,7 @@ $(".log-s").click(function(){
 	get_pdat();	
 	pdat['적용전략'] = 'S';
 	pdat['종료일자'] = '20'+$(this).data('s');
-	let html = "RSN-S<br>"+pdat['종료일자']; $("#daily-log-left").html(html); $("#daily-log-left").css("color","#F2F5A9");
+	let html = "RSE-S<br>"+pdat['종료일자']; $("#daily-log-left").html(html); $("#daily-log-left").css("color","#F2F5A9");
 	$("#cn1").text('일매수금');
 	$("#cn2").text("기초수량");
 	let posturl = uri('linkurl')+ 'page/ajax/rse_view/log_rse'
@@ -1044,7 +1044,7 @@ $(".log-n").click(function(){
 	get_pdat(); 
 	pdat['적용전략'] = 'N';
 	pdat['종료일자'] = '20'+$(this).data('n');
-	let html = "RSN-N<br>"+pdat['종료일자']; $("#daily-log-left").html(html); $("#daily-log-left").css("color","#CEF6CE");
+	let html = "RSE-N<br>"+pdat['종료일자']; $("#daily-log-left").html(html); $("#daily-log-left").css("color","#CEF6CE");
 	$("#cn1").text('매수차수');
 	$("#cn2").text("배분금액");
 	let posturl = uri('linkurl')+ 'page/ajax/rse_view/log_rse'

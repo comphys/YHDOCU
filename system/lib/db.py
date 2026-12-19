@@ -30,12 +30,12 @@ class DB :
     def close(self) :
         self.con.close()
 
-    def cnt(self,qry) :
-        self.rst = self.cur.execute(qry)
+    def cnt(self,qry,params=()) :
+        self.rst = self.cur.execute(qry,params)
         return len(self.rst.fetchall())
-    
-    def one(self,qry) : 
-        self.rst = self.cur.execute(qry)
+
+    def one(self,qry,params=()) :
+        self.rst = self.cur.execute(qry,params)
         if  rst := self.rst.fetchone() : return rst[0] 
         return None
     

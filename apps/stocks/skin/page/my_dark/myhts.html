@@ -50,7 +50,7 @@
 					<th style="text-align:center;">주문하기</th>
 				</tr>
 				<tr>
-					<td class='td-title' style="padding-left:24px">DIV</td>
+					<td class='td-title' style="padding-left:24px">RSE</td>
 					<td style="text-align:right;">{{D['balance'][0]['달러예수금']}}</td>
 					<td style="text-align:right;">{{D['balance'][0]['원화환산']}}</td>
 					<td style="text-align:right;">{{D['balance'][0]['원화예수금']}}</td>
@@ -63,7 +63,7 @@
 					<td class="choice" onclick="do_real_order('01')"><i class="fa fa-check-square-o" style="color:#F6CECE;"></td>
 				</tr>
 				<tr>
-					<td class='td-title' style="padding-left:24px">RSE</td>
+					<td class='td-title' style="padding-left:24px">DIV</td>
 					<td style="text-align:right;">{{D['balance'][1]['달러예수금']}}</td>
 					<td style="text-align:right;">{{D['balance'][1]['원화환산']}}</td>
 					<td style="text-align:right;">{{D['balance'][1]['원화예수금']}}</td>
@@ -190,8 +190,8 @@ const myChart_main = new Chart(ctx_main, config_main);
 
 {% if D['balance'] %}
 
-let title = {'01':'DIV','02':'RSN','03':'POC','lth':'LTH'}
-let accno = {'DIV':'01','RSN':'02','POC':'03','LTH':'lth'}
+let title = {'01':'RSE','02':'DIV','03':'POC','lth':'LTH'}
+let accno = {'RSE':'01','DIV':'02','POC':'03','LTH':'lth'}
 let last_closeP = {{D['lst_clsP']}}
 
 function get_reserved_order(opt) {

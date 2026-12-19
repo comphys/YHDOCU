@@ -18,8 +18,8 @@ class Access(Control) :
         
         if self.D['post'] :
 
-            qry = f"SELECT uid FROM h_user_list WHERE uid='{self.D['post']['userid']}' and upass='{self.D['post']['userpass']}'"
-            uid = self.DB.one(qry)
+            qry = "SELECT uid FROM h_user_list WHERE uid=? and upass=?"
+            uid = self.DB.one(qry,(self.D['post'].get('userid',''),self.D['post'].get('userpass','')))
             
             if  uid : 
 
@@ -44,7 +44,7 @@ class Access(Control) :
                 
                 session['__u_Ino__'] = uid
                 session['CSH'] = {}
-                home = self.DB.one(f"SELECT home FROM h_user_list WHERE uid='{uid}'")
+                home = self.DB.one("SELECT home FROM h_user_list WHERE uid=?",(uid,))
 
                 # 확인 날자 가져오기 
                 if  self.D['_lcl'] :
@@ -54,7 +54,7 @@ class Access(Control) :
                     try :
                         rst = requests.post(host,headers=headers,json={}).json()
                     except :
-                        self.log("서버로부터 확인날자 가여오기 작업 오류")
+                        self.info("서버로부터 확인날자 가여오기 작업 오류")
                     else :
                         self.DB.parameter_update('TX070',rst['rsn'])
                         self.DB.parameter_update('A0710',rst['diy'])

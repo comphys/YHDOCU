@@ -116,7 +116,7 @@ class RSE :
 
     def realMDD(self) :
         
-        # 현수익률을 실최하략으로 적용 ( RSN 전략 특성상, 현재잔액+총매수금이 0일 경우도 발생함)
+        # 현수익률을 실최하략으로 적용 ( RSE 전략 특성상, 현재잔액+총매수금이 0일 경우도 발생함)
         if not self.stat : return
 
         if  self.M['실수익률'] < self.D['진최하락'] : 
@@ -155,7 +155,7 @@ class RSE :
             self.M['투자자금'] = total
             self.M['세금일자'] = str(int(self.M['현재일자'][0:4])+1) + '-04-30'
                 
-        # RSN rebalance
+        # RSE rebalance
         self.R['현재잔액'] = round(total*self.M['투자배분'][0]/100,2)
         self.S['현재잔액'] = round(total*self.M['투자배분'][1]/100,2)
         self.N['현재잔액'] = total - self.R['현재잔액'] - self.S['현재잔액']
@@ -190,7 +190,7 @@ class RSE :
         if  self.M['당일종가']>= self.V['매도예가'] : 
             self.V['매도수량'] = self.V['보유수량']
 
-    def today_sell_RSN(self,tac) :
+    def today_sell_RSE(self,tac) :
 
         if  self.M['당일종가'] >= tac['몸통가격'] : 
             tac['매도수량']  = tac['보유수량']
@@ -405,7 +405,7 @@ class RSE :
             self.V['매도예가'] = min(my.round_up( self.V['평균단가'] * self.M['강매가치']),ePrice*0.7)  
             self.N['몸통가격'] = min(self.V['매도예가'],self.N['몸통가격'])
 
-            # 꼬리매도로 RSN 매도가 끝났을 경우 다음날 시즌을 끝낸다. 
+            # 꼬리매도로 RSE 매도가 끝났을 경우 다음날 시즌을 끝낸다. 
         if  not self.R['보유수량'] and not self.S['보유수량'] and not self.N['보유수량'] : self.V['매도예가'] = 0.0
 
         for tac in (self.V,self.R,self.S,self.N) : 
@@ -555,7 +555,7 @@ class RSE :
                 else : self.M['첫날기록'] = True; self.chart_data(); continue
 
             self.today_sell_V()
-            self.today_sell_RSN(self.R); self.today_sell_RSN(self.S);  self.today_sell_RSN(self.N)
+            self.today_sell_RSE(self.R); self.today_sell_RSE(self.S);  self.today_sell_RSE(self.N)
             
             self.today_buy_V();  self.today_buy_R();  self.today_buy_S(); self.today_buy_N()
 
@@ -744,11 +744,11 @@ class RSE :
             self.D['안정자금']  = round(self.M['투자자금']*self.M['투자배분'][1]/100,2)
             self.D['생활자금']  = self.M['투자자금'] - self.D['기회자금'] - self.D['안정자금']
         
-        # 통계자료 작성을 위해 RSN 현재잔액은 init_value 호출 때 마다 초기화가 되어야 함
+        # 통계자료 작성을 위해 RSE 현재잔액은 init_value 호출 때 마다 초기화가 되어야 함
         self.R['현재잔액']  = self.D['기회자금']
         self.S['현재잔액']  = self.D['안정자금']
         self.N['현재잔액']  = self.D['생활자금']
-        # 일반잔액은 RSN 전략의 합으로 설정한다
+        # 일반잔액은 RSE 전략의 합으로 설정한다
         self.V['현재잔액']  = self.R['현재잔액']+self.S['현재잔액']+self.N['현재잔액']
         self.D['일반자금']  = self.V['현재잔액']
         
@@ -813,7 +813,7 @@ class RSE :
 
             self.D['N_일자'] = 1 
 
-            self.D['V_매수가'] = self.D['R_매수가'] = round(self.M['전일종가'] * self.M['큰단가치'],2) if self.M['기본진행'] else round(self.M['전일종가'],2)
+            self.D['V_매수가'] = self.D['R_매수가'] = round(self.M['당일종가'] * self.M['큰단가치'],2) if self.M['기본진행'] else round(self.M['전일종가'],2)
             self.D['S_매수가'] = 0
             self.D['N_매수가'] = round(self.M['당일종가'] * self.M['첫날가치'],2)
                     
@@ -825,7 +825,7 @@ class RSE :
             self.D['V_매도량'] = self.D['R_몸통매도량'] = self.D['S_몸통매도량'] = self.D['N_몸통매도량'] = self.D['N_꼬리매도량'] = 0
             self.D['V_매도가'] = self.D['R_몸통매도가'] = self.D['S_몸통매도가'] = self.D['N_몸통매도가'] = self.D['N_꼬리매도가'] = 0
             
-            self.D['V_평대비'] = self.D['R_평대비'] = self.next_percent(self.M['당일종가'],self.D['R_매수가'])
+            self.D['V_종대비'] = self.D['R_종대비'] = self.next_percent(self.M['당일종가'],self.D['R_매수가'])
             self.D['S_종대비'] = ''
             self.D['N_종대비'] = self.next_percent(self.M['당일종가'],self.D['N_매수가'])
             

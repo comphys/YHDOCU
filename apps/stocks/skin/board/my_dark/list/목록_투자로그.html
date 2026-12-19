@@ -305,6 +305,7 @@
 </div>
 
 <!-- 수익 히스토리 -->
+ {% if D['수익통계'] %}
  <div id="profit-history" class="scrollbar" ondblclick="$(this).hide()" >
 	<table class="table table-bordered table-striped" style="border:none;">
 			<tr style="background-color:#0A2229;text-align:center;">
@@ -332,6 +333,7 @@
 			{%- endfor %}
 	</table>
 </div>
+{% endif %}
 
 <div id='monthlyProfit' style="position:absolute;left:20px;top:55px;padding:5px 10px 5px 10px;opacity:0.9;z-index:3;" onclick="monthlyProfit_toggle()">
 	<canvas id="monthlyProfitChart" style="width:1128px;height:350px;background-color:#24272d"></canvas>

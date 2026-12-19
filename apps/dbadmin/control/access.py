@@ -16,8 +16,8 @@ class Access(Control) :
         
         if self.D['post'] :
 
-            qry = f"SELECT uid FROM h_user_list WHERE uid='{self.D['post']['userid']}' and upass='{self.D['post']['userpass']}'"
-            uid = self.DB.one(qry)
+            qry = "SELECT uid FROM h_user_list WHERE uid=? and upass=?"
+            uid = self.DB.one(qry,(self.D['post'].get('userid',''),self.D['post'].get('userpass','')))
             
             if  uid : 
 
@@ -32,7 +32,7 @@ class Access(Control) :
                     f.write(f"<span class='who-id'>{uid}</span><span class='who-time'>{user_time}</span><span class='who-ip'>{user_ip}</span><span class='who-agent'>{user_agent}</span>\n")
                 session['__u_Ino__'] = uid
                 session['CSH'] = {}
-                home = self.DB.one(f"SELECT home FROM h_user_list WHERE uid='{uid}'")
+                home = self.DB.one("SELECT home FROM h_user_list WHERE uid=?",(uid,))
                 return self.moveto(home)
         
         else : return self.echo({'title':'접근금지', 'skin':'access/login.html'})
