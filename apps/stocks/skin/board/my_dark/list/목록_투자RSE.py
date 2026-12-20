@@ -86,7 +86,7 @@ class 목록_투자RSE(SKIN) :
             self.D['총매수금'] =  f"{temp[0]:,.2f}"
             self.D['총매도금'] =  f"{temp[1]:,.2f}"
             self.D['투자익률'] =  f"{(temp[1]/temp[0]-1)*100:.2f}"
-            self.D['주문확인'] =  self.DB.parameter('TX070')
+            self.D['주문확인'] =  self.DB.parameter('EX070')
 
             
             # 통계 자료 가져오기

@@ -828,6 +828,9 @@ class RSE :
             self.D['V_종대비'] = self.D['R_종대비'] = self.next_percent(self.M['당일종가'],self.D['R_매수가'])
             self.D['S_종대비'] = ''
             self.D['N_종대비'] = self.next_percent(self.M['당일종가'],self.D['N_매수가'])
+
+            self.D['R_꼬리매도량'] = self.D['S_꼬리매도량'] = self.D['N_꼬리매도량'] = 0
+            self.D['R_꼬리매도가'] = self.D['S_꼬리매도가'] = self.D['N_꼬리매도가'] = 0.0
             
         else : 
             self.D['V_매도량'] = self.V['보유수량']
@@ -995,6 +998,10 @@ class RSE :
         LD['sub20'] = self.D[tactic+'_매도가'] if tactic == 'V' else f"{self.D[tactic+'_몸통매도가']:}"
 
         # 꼬리 매수 매도를 위한 정보
+        LD['r_24'] = self.D['R_꼬리매도량']
+        LD['r_25'] = self.D['R_꼬리매도가']
+        LD['s_24'] = self.D['S_꼬리매도량']
+        LD['s_25'] = self.D['S_꼬리매도가']        
         LD['n_24'] = self.D['N_꼬리매도량']
         LD['n_25'] = self.D['N_꼬리매도가']
         
