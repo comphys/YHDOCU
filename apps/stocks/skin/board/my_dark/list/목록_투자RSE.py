@@ -92,77 +92,78 @@ class 목록_투자RSE(SKIN) :
             # 통계 자료 가져오기
             # add12(현재잔액), add10(현재수익), rsn_21(초기금액), add17(카테고리)
             temp = self.DB.exe(f"SELECT add0,CAST(add12 as float),CAST(add10 as float),CAST(r_21+s_21+n_21 as float),add17 FROM {self.D['tbl']} WHERE add17 in ('초기셋팅','수익실현') ORDER BY add0")
-            l_b = b_b = cntW =  cntL = accWp = accLp = 0.0
-            self.D['수익연혁'] = []
-            self.D['수익통계'] = []
-            for dte,bal,pro,ini,cat in temp :
-                if  cat == '초기셋팅' : 
-                    l_b = b_b = ini 
-                    cntW =  cntL = accWp = accLp = 0.0
-                    ini_date = dte
-                    self.D['수익연혁'].append([dte[2:],f"{ini:,.2f}",'0.00','0.00','0.00','0.00',cat])
-                else :
-                    l_p = (bal/l_b - 1)*100   
-                    b_p = (bal/b_b - 1)*100
-                    a_p =  bal-b_b
-                    self.D['수익연혁'].append([dte[2:],f"{bal:,.2f}",f"{pro:,.2f}",f"{l_p:.2f}",f"{b_p:.2f}",f"{a_p:,.2f}",cat])
-                    l_b = bal
-                    
-                    if  pro >= 0 : cntW += 1; accWp += l_p
-                    else : cntL += 1; accLp += l_p
-            
-            cntA = cntW + cntL
-            winCp = cntW/cntA*100 if cntA else 0.00
-            LosCp = cntL/cntA*100 if cntA else 0.00
-            accWp = accWp/cntW if cntW else 0.00
-            accLp = accLp/cntL if cntL else 0.00
-            dspan = my.diff_day(ini_date,'20'+self.D['수익연혁'][-1][0])
-            self.D['수익통계'] = [f"{dspan:,}",f"{cntA:,.0f}",f"{cntW:,.0f}",f"{cntL:,.0f}",f"{winCp:,.1f}",f"{LosCp:,.1f}",f"{accWp:,.2f}",f"{accLp:,.2f}"]
-            self.D['수익연혁'].reverse()
-            
-            # 월별 실현손익
-            qry = f"SELECT SUBSTR(add0,1,7), sum(CAST(add10 as float)) FROM {self.D['tbl']} WHERE add17 = '수익실현' GROUP BY SUBSTR(add0,1,7) ORDER BY add0 DESC LIMIT 24"
-            monProfit = self.DB.exe(qry)
-            qry = f"SELECT SUBSTR(add0,1,7), sum(r_22+s_22+n_22) FROM {self.D['tbl']} WHERE add0 <= '{ls_date}' GROUP BY SUBSTR(add0,1,7) ORDER BY add0 DESC LIMIT 24"
-            monthlyFee = self.DB.exe(qry)
-            
-            if monthlyFee :
+            if temp :
+                l_b = b_b = cntW =  cntL = accWp = accLp = 0.0
+                self.D['수익연혁'] = []
+                self.D['수익통계'] = []
+                for dte,bal,pro,ini,cat in temp :
+                    if  cat == '초기셋팅' : 
+                        l_b = b_b = ini 
+                        cntW =  cntL = accWp = accLp = 0.0
+                        ini_date = dte
+                        self.D['수익연혁'].append([dte[2:],f"{ini:,.2f}",'0.00','0.00','0.00','0.00',cat])
+                    else :
+                        l_p = (bal/l_b - 1)*100   
+                        b_p = (bal/b_b - 1)*100
+                        a_p =  bal-b_b
+                        self.D['수익연혁'].append([dte[2:],f"{bal:,.2f}",f"{pro:,.2f}",f"{l_p:.2f}",f"{b_p:.2f}",f"{a_p:,.2f}",cat])
+                        l_b = bal
+                        
+                        if  pro >= 0 : cntW += 1; accWp += l_p
+                        else : cntL += 1; accLp += l_p
+                
+                cntA = cntW + cntL
+                winCp = cntW/cntA*100 if cntA else 0.00
+                LosCp = cntL/cntA*100 if cntA else 0.00
+                accWp = accWp/cntW if cntW else 0.00
+                accLp = accLp/cntL if cntL else 0.00
+                dspan = my.diff_day(ini_date,'20'+self.D['수익연혁'][-1][0])
+                self.D['수익통계'] = [f"{dspan:,}",f"{cntA:,.0f}",f"{cntW:,.0f}",f"{cntL:,.0f}",f"{winCp:,.1f}",f"{LosCp:,.1f}",f"{accWp:,.2f}",f"{accLp:,.2f}"]
+                self.D['수익연혁'].reverse()
+                
+                # 월별 실현손익
+                qry = f"SELECT SUBSTR(add0,1,7), sum(CAST(add10 as float)) FROM {self.D['tbl']} WHERE add17 = '수익실현' GROUP BY SUBSTR(add0,1,7) ORDER BY add0 DESC LIMIT 24"
+                monProfit = self.DB.exe(qry)
+                qry = f"SELECT SUBSTR(add0,1,7), sum(r_22+s_22+n_22) FROM {self.D['tbl']} WHERE add0 <= '{ls_date}' GROUP BY SUBSTR(add0,1,7) ORDER BY add0 DESC LIMIT 24"
+                monthlyFee = self.DB.exe(qry)
+                
+                if monthlyFee :
 
-                월별이익 = {x[0]:float(x[1]) for x in monProfit}
-                월수수료 = {x[0]:float(x[1]) for x in monthlyFee}
-                
-                self.D['월별구분'] = []
-                self.D['월별이익'] = []
-                self.D['월수수료'] = []
-                self.D['월별순익'] = []
-                
-                for key in 월수수료 :
+                    월별이익 = {x[0]:float(x[1]) for x in monProfit}
+                    월수수료 = {x[0]:float(x[1]) for x in monthlyFee}
                     
-                    self.D['월별구분'].append(key)
-                    self.D['월수수료'].append(월수수료[key])
-                    if  key in 월별이익 : 
-                        self.D['월별이익'].append(월별이익[key])
-                        self.D['월별순익'].append(월별이익[key]-월수수료[key])
-                    else : 
-                        self.D['월별이익'].append(0.0)
-                        self.D['월별순익'].append(-월수수료[key])
-                
-                self.D['월별구분'].reverse()
-                self.D['월별이익'].reverse()
-                self.D['월수수료'].reverse()
-                self.D['월별순익'].reverse()
+                    self.D['월별구분'] = []
+                    self.D['월별이익'] = []
+                    self.D['월수수료'] = []
+                    self.D['월별순익'] = []
                     
-                monthly_total = sum(self.D['월별이익'])
-                monthly_ntsum = sum(self.D['월별순익'])
-                fee_sum       = sum(self.D['월수수료'])
-                
-                self.D['손익합계'] = f"$ {monthly_ntsum:,.0f} ({monthly_ntsum*현재환율:,.0f}원)" 
-                
-                self.D['월별순익'] = [round(x) for x in self.D['월별순익']]      
-                # 누적 수익 가져오기
-                self.D['실현수익'] = f"{monthly_total:,.2f}"
-                self.D['수수료합'] = f"{fee_sum:,.2f}"
-                self.D['누적수익'] = f"{monthly_total-fee_sum:,.2f}"           
+                    for key in 월수수료 :
+                        
+                        self.D['월별구분'].append(key)
+                        self.D['월수수료'].append(월수수료[key])
+                        if  key in 월별이익 : 
+                            self.D['월별이익'].append(월별이익[key])
+                            self.D['월별순익'].append(월별이익[key]-월수수료[key])
+                        else : 
+                            self.D['월별이익'].append(0.0)
+                            self.D['월별순익'].append(-월수수료[key])
+                    
+                    self.D['월별구분'].reverse()
+                    self.D['월별이익'].reverse()
+                    self.D['월수수료'].reverse()
+                    self.D['월별순익'].reverse()
+                        
+                    monthly_total = sum(self.D['월별이익'])
+                    monthly_ntsum = sum(self.D['월별순익'])
+                    fee_sum       = sum(self.D['월수수료'])
+                    
+                    self.D['손익합계'] = f"$ {monthly_ntsum:,.0f} ({monthly_ntsum*현재환율:,.0f}원)" 
+                    
+                    self.D['월별순익'] = [round(x) for x in self.D['월별순익']]      
+                    # 누적 수익 가져오기
+                    self.D['실현수익'] = f"{monthly_total:,.2f}"
+                    self.D['수수료합'] = f"{fee_sum:,.2f}"
+                    self.D['누적수익'] = f"{monthly_total-fee_sum:,.2f}"           
 
     def list(self) :
         

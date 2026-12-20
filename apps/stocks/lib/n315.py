@@ -428,7 +428,10 @@ class N315 :
             self.D['N_몸통도종비'] = 0
             self.D['N_몸통평대비'] = 0
             self.D['N_몸통배분금'] = self.M['매금단계'][1]
-            
+            self.D['N_꼬리매도량'] = 0
+            self.D['N_꼬리매도가'] = 0.0
+            self.D['N_꼬리도평비'] = 0
+            self.D['N_꼬리도종비'] = 0
         else : 
             self.D['N_몸통매수량'] = self.M['예정수량']
             self.D['N_몸통매수가'] = self.M['매수예가']

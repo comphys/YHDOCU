@@ -1098,8 +1098,8 @@ class RSE :
 # ------------------------------------------------------------------------------------
     def do_tacticsLog(self,logDay) :
         
-        sdate = self.DB.parameter('TX050')
-        T_mon = my.sv(self.DB.parameter('TX051'))
+        sdate = self.DB.parameter('EX050')
+        T_mon = my.sv(self.DB.parameter('EX051'))
         mode_ = self.DB.parameter('TX052')
         
         self.D['투자자금'] = f"{T_mon:,.2f}"
@@ -1107,10 +1107,10 @@ class RSE :
         self.D['종료일자'] = logDay 
         if sdate > logDay : return
         
-        self.D['기회시점'] = f"{self.DB.parameter('TR021'):.1f}"
-        self.D['기회회복'] = f"{self.DB.parameter('TR022'):.1f}"
-        self.D['안정시점'] = f"{self.DB.parameter('TS021'):.1f}"
-        self.D['안정회복'] = f"{self.DB.parameter('TS022'):.1f}"      
+        self.D['기회시점'] = f"{self.DB.parameter('ER021'):.1f}"
+        self.D['기회회복'] = f"{self.DB.parameter('ER022'):.1f}"
+        self.D['안정시점'] = f"{self.DB.parameter('ES021'):.1f}"
+        self.D['안정회복'] = f"{self.DB.parameter('ES022'):.1f}"      
         
         self.D['가상손실'] = 'on' if mode_ == '전략진행' else 'off'
         

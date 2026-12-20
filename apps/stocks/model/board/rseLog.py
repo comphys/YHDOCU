@@ -9,7 +9,7 @@ class Ajax(Model) :
         theday = self.D['post']['theday']
         tactic = self.D['post']['tactic']
 
-        LD = self.DB.line(f"SELECT * FROM h_rsnLog_board WHERE add0='{theday}'")
+        LD = self.DB.line(f"SELECT * FROM h_rseLog_board WHERE add0='{theday}'")
         PD = {}
 
         PD['a01'] = LD[tactic+'_01']  # 입금 
@@ -65,9 +65,9 @@ class Ajax(Model) :
         # 서버 업데이트 
         if  self.D['_lcl'] :
             api_token = self.DB.store('api_token')
-            host = "https://comphys.pythonanywhere.com/api/check/check_rsn"
+            host = "https://comphys.pythonanywhere.com/api/check/check_rse"
             headers = {'Content-Type':'application/json;charset=UTF-8','Authorization':api_token}
-            data = {"rsn_check":odrday}
+            data = {"rse_check":odrday}
             requests.post(host,headers=headers,json=data)
 
   
@@ -75,11 +75,11 @@ class Ajax(Model) :
 
         season = self.D['post']['season']
 
-        qry = f"SELECT CAST(add3 as float), CAST(v_09 as float), CAST(r_09 as float), CAST(s_09 as float), CAST(n_09 as float), add0 FROM h_rsnLog_board WHERE add1='{season}' and add2 != '0' ORDER BY add0 ASC"
+        qry = f"SELECT CAST(add3 as float), CAST(v_09 as float), CAST(r_09 as float), CAST(s_09 as float), CAST(n_09 as float), add0 FROM h_rseLog_board WHERE add1='{season}' and add2 != '0' ORDER BY add0 ASC"
         RST = self.DB.exe(qry)
         sdate = RST[-1][5]
         
-        profit = self.DB.oneline(f"SELECT add10, add11, add6, v_08,r_08,s_08,n_08 FROM h_rsnLog_board WHERE add0='{sdate}'")
+        profit = self.DB.oneline(f"SELECT add10, add11, add6, v_08,r_08,s_08,n_08 FROM h_rseLog_board WHERE add0='{sdate}'")
 
         cnt = len(RST)
         PD = {}
@@ -121,7 +121,7 @@ class Ajax(Model) :
         # Ajax 호출
         if (self.D.get('post',None)) : day = self.D['post'].get('day',theday)
 
-        cday = self.DB.last_date('h_rsnLog_board')
+        cday = self.DB.last_date('h_rseLog_board')
         lday = self.DB.last_date('h_stockHistory_board')
         if not day and cday >= lday : return 
         if day : lday = day
@@ -140,7 +140,8 @@ class Ajax(Model) :
         
         LD = {}
         LD['add0']  = lday  
-        LD['add1']  = RSE.DB.last_data_one('add1','h_rsnLog_board')    # 시즌
+        LD['add1']  = RSE.DB.last_data_one('add1','h_rseLog_board')    # 시즌
+        LD['add1']  = '0'
         LD['add2']  = DV['sub12']           # 날수
         LD['add3']  = DV['add14']           # 종가
         LD['add4']  = DV['add20']           # 종가 변동
@@ -217,7 +218,7 @@ class Ajax(Model) :
         LD['uname'] = '정용훈'
         LD['wdate'] = LD['mdate'] = my.now_timestamp()     
         
-        qry=RSE.DB.qry_insert('h_rsnLog_board',LD)
+        qry=RSE.DB.qry_insert('h_rseLog_board',LD)
         RSE.DB.exe(qry)
 
         return self.SYS.json("OK")
