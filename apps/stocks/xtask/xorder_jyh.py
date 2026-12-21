@@ -162,11 +162,11 @@ else :
     # DIV 타계좌로부터 전환을 시도한다. 
     # 시작일자 : 2026.12.07.
 
-    A.API.change_account('01')
-    orders = A.diy_order_data('logDIV')
-    A.do_my_order('DIV',orders)
-    if A.exe_type :
-        A.DB.parameter_update('V0710',today_nyk[0:10])
+    # A.API.change_account('01')
+    # orders = A.diy_order_data('logDIV')
+    # A.do_my_order('DIV',orders)
+    # if A.exe_type :
+    #     A.DB.parameter_update('V0710',today_nyk[0:10])
 
     # LTH
     A.API.change_account('lth')
