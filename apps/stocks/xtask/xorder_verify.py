@@ -10,6 +10,34 @@ class myClass(Control) :
         self.title= '주식주문 검증 보고'
         self.API = self.load_app_lib('meritz')
 
+    def merge_orders(self,orders):
+        merged = {}
+        for o in orders:
+            key = (o['종목코드'], o['주문일자'], o['매매구분'], o['주문가격'])
+            if key in merged:
+                total = int(merged[key]['주문수량']) + int(o['주문수량'])
+                merged[key]['주문수량'] = str(total)
+            else:
+                merged[key] = dict(o)  # 원본이 바뀌지 않도록 복사
+        return list(merged.values())
+
+
+    def rse_order_data(self,board) :
+        chk_last_date = self.DB.last_date(f"h_{board}_board")
+        NS = self.DB.line(f"SELECT add3,r_09,r_17,r_18,r_19,r_20,s_09,s_17,s_18,s_19,s_20,n_09,n_17,n_18,n_19,n_20,r_24,r_25,s_24,s_25,n_24,n_25 FROM h_rseLog_board WHERE add0='{chk_last_date}' LIMIT 1") 
+        OD = []
+        for key in ['r','s','n'] :
+            if int(NS[key+'_17']) :  OD.append({'종목코드':'SOXL','주문일자':self.ord_date,'매매구분':'2','주문수량':NS[key+'_17'],'주문가격':NS[key+'_18']})
+            if int(NS[key+'_19']) :  OD.append({'종목코드':'SOXL','주문일자':self.ord_date,'매매구분':'1','주문수량':NS[key+'_19'],'주문가격':NS[key+'_20']})
+        
+        # 꼬리매도
+        if int(NS['r_24']) :  OD.append({'종목코드':'SOXL','주문일자':self.ord_date,'매매구분':'1','주문수량':NS['r_24'],'주문가격':NS['r_25']}) 
+        if int(NS['s_24']) :  OD.append({'종목코드':'SOXL','주문일자':self.ord_date,'매매구분':'1','주문수량':NS['s_24'],'주문가격':NS['s_25']}) 
+        if int(NS['n_24']) :  OD.append({'종목코드':'SOXL','주문일자':self.ord_date,'매매구분':'1','주문수량':NS['n_24'],'주문가격':NS['n_25']})    
+
+        md = self.merge_orders(OD)
+        return md
+
     def rsn_order_data(self) :
         last_ohlc = self.DB.last_date('h_stockHistory_board')
         next_date = my.next_stock_day(last_ohlc,self.DB)[0].replace('-','')
@@ -66,6 +94,20 @@ class myClass(Control) :
         if int(NS['꼬리도수'])  : OD.append({'종목코드':'SOXL','주문일자':self.ord_date,'매매구분':'1','주문수량':str(NS['꼬리도수']),'주문가격':str(NS['꼬리도가'])})
         del NS
         return OD
+
+    def verify_rse_order(self) :
+        order = self.rse_order_data()
+        acted = self.API.get_orders_today('2','0')  
+        if len(order) != len(acted) : return (False,"RSE 주문 건수 오류")
+        cnt = 0
+        for o in order :
+            for a in acted :
+                if a['주문상태'] != '0' : return (False,"RSE 주문상태 오류") 
+                if a['호가유형'] != '5' : return (False,"RSE 호가유형 오류")
+                if o.items() <= a.items() :  cnt += 1
+        if cnt != len(order) : return (False,"RSE 주문내용 상이")
+        
+        return (True,"RSN 주문상태 정상")
 
     def verify_rsn_order(self) :
         order = self.rsn_order_data()
@@ -152,15 +194,15 @@ if  skip :
 
 else :
 
-    # A.API.change_account('01')
-    # rst1 = A.verify_rsn_order()
-    # A.send_message(rst1[1]) 
-    # time.sleep(1)
-
     A.API.change_account('01')
-    rst1 = A.verify_div_order()
+    rst1 = A.verify_rse_order()
     A.send_message(rst1[1]) 
     time.sleep(1)
+
+    # A.API.change_account('02')
+    # rst1 = A.verify_div_order()
+    # A.send_message(rst1[1]) 
+    # time.sleep(1)
 
     # A.API.change_account('02')
     # rst2 = A.verify_diy_order('DIY','logDIY')

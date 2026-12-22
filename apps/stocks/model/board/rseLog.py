@@ -205,6 +205,8 @@ class Ajax(Model) :
             LD[key+'_21']  = tac['sub6']    # 초기자금
             LD[key+'_22']  = tac['sub30']   # 수수료
             LD[key+'_23']  = tac['sub29']   # 진행상황
+            LD[key+'_24']  = tac['n_24']
+            LD[key+'_25']  = tac['n_25']
 
         # 각 전략의 잔액도 함께 목록에 표시하기 위함
         LD['add18'] = DR['add3']
